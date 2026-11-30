@@ -1,4 +1,4 @@
-# RE3DLSS 2.0.1
+# RE3DLSS 2.0.2
 
 REFramework plugin for **Resident Evil 3** (DirectX 12) that replaces the game's TAA
 with **NVIDIA DLSS** or **AMD FSR 3.1 / FSR 4**, and adds **DLSS or FSR frame generation** and
@@ -15,6 +15,22 @@ with it.
 
 ## What's new in 2.0
 
+- **2.0.2**: crash fixes, tested in every combination of ReShade on/off, DLSS / Ray
+  Reconstruction / DLSS frame generation and FSR / FSR frame generation, with resolution changes.
+  - **Crash right after starting without ReShade and with frame generation off** (any graphics
+    card): RE3DLSS's hooks on the game's swapchain, REFramework's and Steam's overlay's called each
+    other in a loop. The game's own swapchain is now left alone and REFramework hands RE3DLSS its
+    frames.
+  - **Crash creating Ray Reconstruction with ReShade and DLSS frame generation**: NVIDIA's runtime
+    now always gets the same kind of DirectX 12 objects from DLSS as from frame generation.
+  - **Crash changing the resolution with FSR frame generation**: it reused the previous
+    frame's textures, which the resize had freed.
+  - Two fixes found in RE4DLSS 2.0.0: buffers that other code (such as a driver library)
+    creates are found, and with ReShade installed DLSS no longer mixes ReShade's objects
+    with the ones underneath.
+  - Crashes are logged in `RE3DLSS.log` with where they happened, also outside RE3DLSS, and
+    `RE3DLSS-crash.dmp` is now written properly (it was empty before).
+  - Known: the game can crash when quitting; this also happens without RE3DLSS installed.
 - **2.0.1**: steadier with swapchain resizes (switching into exclusive full screen, changing the
   resolution): the picture could drop to the render resolution afterwards. `D3D12CreateDevice` is
   also hooked in the function itself, for setups that hold its address early (found with
@@ -91,7 +107,7 @@ Settings, Status and Advanced tabs. They're saved in `RE3DLSS.ini` next to `re3.
 `RE3DLSS.addon64` and `reframework\plugins\RE3DLSS_Reflex.dll`). While `RE3DLSS.addon64` is still
 there, 2.0 stays off and says so in its menu section, so the two never run together.
 
-**With Fluffy Mod Manager**: put `RE3DLSS-2.0.0.zip` in Fluffy Mod Manager's `Games\RE3R\Mods`
+**With Fluffy Mod Manager**: put `RE3DLSS-2.0.2.zip` in Fluffy Mod Manager's `Games\RE3R\Mods`
 folder (or drag it onto the manager) and enable it. It installs into the game folder:
 
 - `reframework\plugins\RE3DLSS.dll` (the plugin: everything RE3DLSS does, including Reflex's
@@ -123,8 +139,8 @@ If the NVIDIA App has a DLSS model override for the game, it takes precedence ov
 - 2.0 tested at 3840x2160 in exclusive full screen on an NVIDIA RTX card, with ReShade + RenoDX HDR
   still installed: DLSS Ray Reconstruction (DLAA, Quality, Balanced, Performance), DLSS frame
   generation 2x, Reflex at input, the settings in REFramework's menu. The hook layer is the same as
-  RE2DLSS 2.0.0's, also tested there without ReShade. FSR and FSR frame generation are the same
-  code as 1.x; under 2.0 they're untested so far.
+  RE2DLSS 2.0.0's, also tested there without ReShade. 2.0.2 also tested (NVIDIA card) in every combination of ReShade on/off with DLSS, DLSS
+  frame generation, FSR and FSR frame generation, with resolution changes.
 - 2.0 is new code under the hood (its own DirectX 12 hooks in place of ReShade's): if something
   that worked in 1.3.5 doesn't, `RE3DLSS.log` next to `re3.exe` is the place to look, and 1.3.5
   can still be installed instead.
