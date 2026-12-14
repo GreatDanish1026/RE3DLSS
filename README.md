@@ -1,4 +1,4 @@
-# RE3DLSS 2.0.3
+# RE3DLSS 2.1.0
 
 REFramework plugin for **Resident Evil 3** (DirectX 12) that replaces the game's TAA
 with **NVIDIA DLSS** or **AMD FSR 3.1 / FSR 4**, and adds **DLSS or FSR frame generation** and
@@ -15,6 +15,11 @@ with it.
 
 ## What's new in 2.0
 
+- **2.1.0**: **path tracing with Ray Reconstruction** (experimental): one checkbox switches on the
+  engine's own path tracer, and DLSS Ray Reconstruction denoises it (thanks MiguelAlonso1 and
+  colardocookie). The washed-out picture below 100% with the game's HDR on is fixed (thanks
+  MiguelAlonso1); the render resolution no longer flips back and forth when something else changes the game's render scale (thanks colardocookie); Ray Reconstruction logs when and why it stops. **Known**: the game can crash when you quit with path tracing on (in the
+  game's own code); untick it before quitting.
 - **2.0.3**: works with REFramework's stable release v1.5.9.1 too, and REFramework now comes
   with RE3DLSS.
   - **REFramework included** (nightly build 01467, `dinput8.dll`): the stable release v1.5.9.1
@@ -94,6 +99,16 @@ with it.
 - **Full-resolution reflections** (off by default, Settings tab): the bundled REFramework script
   makes the game ray trace its reflections at the full render resolution instead of a reduced one:
   sharper reflections, especially with Ray Reconstruction, at a GPU cost.
+- **Path tracing (experimental)** (off by default, Settings tab): the engine's own built-in path
+  tracer (`via.render.ExperimentalRayTrace`, the one REFramework's Ray Tracing Tweaks can turn on)
+  replaces the game's lighting: lighting, shadows and reflections all path traced. The bundled
+  `RE3DLSS.lua` switches it and holds it every frame, so leave REFramework's own Ray Tracing Tweaks
+  off, and keep the game's Ray Tracing option on. Nothing in the game denoises it, so with DLSS, Ray
+  Reconstruction is switched on with it and does. **Path tracing quality**: Fast (1 bounce, 1 sample
+  per pixel), Balanced (2, 1), High (2, 2, default) or Ultra (3, 2). Very demanding; with FSR it
+  stays noisy. Ini keys: `Lighting` (2 path tracing, -1 the game's own), `PathTracingQuality` (0-3).
+  The game can crash when you quit with path tracing on (in its own code): untick it first.
+  Found and built by MiguelAlonso1 (PR #1) and colardocookie (RE2DLSS PR #6).
 - **Sharpening** (Settings tab, off by default): extra contrast-adaptive sharpening of the upscaled
   image (AMD's RCAS): after DLSS and Ray Reconstruction, or FSR's own for FSR.
 - **Ray Reconstruction** (DLSS only, off by default): with the game's ray tracing on,
@@ -120,7 +135,7 @@ Settings, Status and Advanced tabs. They're saved in `RE3DLSS.ini` next to `re3.
 `RE3DLSS.addon64` and `reframework\plugins\RE3DLSS_Reflex.dll`). While `RE3DLSS.addon64` is still
 there, 2.0 stays off and says so in its menu section, so the two never run together.
 
-**With Fluffy Mod Manager**: put `RE3DLSS-2.0.3.zip` in Fluffy Mod Manager's `Games\RE3R\Mods`
+**With Fluffy Mod Manager**: put `RE3DLSS-2.1.0.zip` in Fluffy Mod Manager's `Games\RE3R\Mods`
 folder (or drag it onto the manager) and enable it. It installs into the game folder:
 
 - `reframework\plugins\RE3DLSS.dll` (the plugin: everything RE3DLSS does, including Reflex's
